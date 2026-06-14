@@ -1,0 +1,33 @@
+PAYSUPPORT FLOW DEMO
+Plataforma Demonstrativa de Suporte, Diagnóstico e Treinamento de Colaboradores para Operações de Maquininhas e Meios de Pagamento
+
+Idealização e desenvolvimento conceitual:
+Carlos André Tavares de Lima — Pós-graduado em Ciência de Dados e Inteligência Artificial; Desenvolvedor de Projetos Digitais, Plataformas Operacionais e Simulados Interativos.
+
+Aviso:
+Este material é apenas uma demonstração conceitual. Não é sistema oficial, não possui vínculo, integração, parceria ou homologação com Stone, bancos, bandeiras, adquirentes ou instituições financeiras. Os dados e fluxos são fictícios e servem apenas para apresentar a ideia.
+
+Objetivo:
+Demonstrar uma proposta de plataforma para organizar diagnóstico de problemas em maquininhas, registro de tickets, base de conhecimento, cálculo de impacto de taxas, simulação operacional de recebíveis, mensagens seguras de atendimento, gestão de chamados e treinamento digital de colaboradores.
+
+Arquivos:
+- index.html: plataforma principal
+- treinamento.html: treinamento digital de colaboradores
+- simulado.html: redirecionamento para treinamento.html
+- style.css: estilos da plataforma principal
+- script.js: funcionalidades da plataforma principal
+- data.js: dados de diagnóstico/base operacional
+- README.txt: instruções
+- AVISO_DEMONSTRACAO.txt: aviso de uso e apresentação
+
+Como apresentar:
+1. Abrir index.html.
+2. Mostrar o aviso de demonstração.
+3. Apresentar o painel operacional.
+4. Abrir diagnóstico guiado.
+5. Gerar um ticket de exemplo.
+6. Mostrar auditoria de taxas e simulador de recebíveis.
+7. Abrir Treinamento de Colaboradores para mostrar capacitação com questões comentadas.
+
+Uso seguro:
+Não inserir CPF, número de cartão, CVV, senhas, dados bancários, documentos reais ou dados pessoais de clientes.

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaySupport Flow Demo — Plataforma de Suporte para Maquininhas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="wrap topbar">
+      <div class="brand">
+        <div class="logo">PF</div>
+        <div>
+          <h1>PaySupport Flow Demo</h1>
+          <small>Plataforma demonstrativa para suporte de maquininhas</small>
+        </div>
+      </div>
+
+      <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+      <nav id="menu">
+        <a href="#painel">Painel</a>
+        <a href="#diagnostico">Diagnóstico</a>
+        <a href="#ticket">Ticket</a>
+        <a href="#base">Base</a>
+        <a href="#taxas">Taxas</a>
+        <a href="#recebiveis">Recebíveis</a>
+        <a href="#mensagens">Mensagens</a>
+        <a href="#gestao">Gestão</a>
+        <a href="#treinamento">Treinamento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-text">
+        <span class="tag">Demonstração conceitual</span>
+
+        <h2>Demonstração de plataforma para suporte, diagnóstico e treinamento em maquininhas.</h2>
+
+        <p>
+          Organize diagnósticos, tickets, base de conhecimento, cálculos operacionais,
+          gestão de chamados e capacitação digital para equipes de suporte.
+        </p>
+
+        <div class="demo-notice">
+          <strong>AVISO DE DEMONSTRAÇÃO</strong>
+          <span>
+            Este material é um protótipo conceitual, demonstrativo e independente. Não representa sistema oficial,
+            integração real, parceria, homologação ou vínculo com Stone, bancos, bandeiras, adquirentes
+            ou instituições financeiras.
+          </span>
+        </div>
+
+        <div class="actions hero-actions">
+          <a class="btn primary" href="#diagnostico">Iniciar diagnóstico</a>
+          <a class="btn secondary" href="#ticket">Registrar atendimento</a>
+          <a class="btn training-btn" href="treinamento.html">🚀 Treinamento de Colaboradores</a>
+          <button class="btn ghost" onclick="seedDemo()">Carregar dados demo</button>
+        </div>
+
+        <div class="creator-card">
+          <strong>Idealização e desenvolvimento</strong>
+          <span>
+            Carlos André Tavares de Lima — Pós-graduado em Ciência de Dados e Inteligência Artificial;
+            Desenvolvedor de Projetos Digitais, Plataformas Operacionais e Simulados Interativos.
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="panel-title">
+          <span>Visão da solução</span>
+          <strong>PaySupport Flow Demo</strong>
+        </div>
+
+        <div class="solution-grid">
+          <div class="solution-card">
+            <b>🧭 Diagnóstico guiado</b>
+            <span>Fluxos por problema, impacto, evidências e área responsável.</span>
+          </div>
+          <div class="solution-card">
+            <b>🎫 Ticket completo</b>
+            <span>Registro padronizado para suporte, financeiro, risco e operação.</span>
+          </div>
+          <div class="solution-card">
+            <b>💸 Taxas e recebíveis</b>
+            <span>Cálculo de impacto, valor líquido, agenda e explicação ao cliente.</span>
+          </div>
+          <div class="solution-card">
+            <b>🎓 Treinamento</b>
+            <span>10 módulos com 150 questões comentadas para capacitação.</span>
+          </div>
+        </div>
+
+        <div class="mini-grid">
+          <div><strong id="heroTickets">0</strong><small>tickets locais</small></div>
+          <div><strong id="heroCriticos">0</strong><small>críticos</small></div>
+          <div><strong id="heroResolvidos">0%</strong><small>resolução</small></div>
+        </div>
+
+        <div class="hero-checklist">
+          <b>Problemas cobertos</b>
+          <span>Taxas divergentes • Saldo bloqueado • Falha técnica • Recebíveis • Pix • Chargeback • Cancelamento</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="painel" class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Painel operacional</h3>
+          <p>Indicadores salvos no navegador. Não use CPF, cartão, dados bancários ou dados sensíveis.</p>
+        </div>
+        <div class="actions">
+          <button class="btn secondary" onclick="exportJSON()">Exportar JSON</button>
+          <button class="btn secondary" onclick="exportCSV()">Exportar CSV</button>
+          <button class="btn danger" onclick="clearTickets()">Limpar dados</button>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <article class="metric-card">
+          <span>Total de tickets</span>
+          <strong id="mTotal">0</strong>
+          <small>Registros criados localmente</small>
+        </article>
+        <article class="metric-card">
+          <span>Críticos</span>
+          <strong id="mCriticos">0</strong>
+          <small>Saldo preso, cliente sem vender ou risco alto</small>
+        </article>
+        <article class="metric-card">
+          <span>Resolvidos</span>
+          <strong id="mResolvidos">0</strong>
+          <small>Atendimentos finalizados</small>
+        </article>
+        <article class="metric-card">
+          <span>Categoria líder</span>
+          <strong id="mCategoria">-</strong>
+          <small>Maior volume de ocorrências</small>
+        </article>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <h4>Distribuição por categoria</h4>
+          <div id="categoryBars" class="bars"></div>
+        </div>
+        <div class="card">
+          <h4>Fila por status</h4>
+          <div id="statusBars" class="bars"></div>
+        </div>
+        <div class="card span-2">
+          <h4>Mapa de risco operacional</h4>
+          <div class="risk-map">
+            <div class="risk danger"><b>Saldo / Risco</b><span>Exige evidência, prioridade e comunicação cuidadosa.</span></div>
+            <div class="risk warning"><b>Taxas / Plano</b><span>Precisa comparar promessa, contrato e ativação.</span></div>
+            <div class="risk info"><b>Falhas técnicas</b><span>Triagem por conexão, terminal, bandeira e emissor.</span></div>
+            <div class="risk success"><b>Manutenção</b><span>Controle de serial, modelo, troca e logística.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="diagnostico" class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Diagnóstico guiado</h3>
+          <p>Fluxo por problema, impacto, causa provável, evidências necessárias e área responsável.</p>
+        </div>
+        <button class="btn secondary" onclick="copyElement('diagResult')">Copiar diagnóstico</button>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <label>Problema principal</label>
+          <select id="diagProblem" onchange="renderDiagnosis()"></select>
+
+          <label>Impacto no cliente</label>
+          <select id="diagImpact" onchange="renderDiagnosis()">
+            <option value="cliente consegue vender parcialmente">Cliente consegue vender parcialmente</option>
+            <option value="cliente está sem vender">Cliente está sem vender</option>
+            <option value="cliente com saldo bloqueado">Cliente com saldo bloqueado</option>
+            <option value="cliente ameaça cancelar">Cliente ameaça cancelar</option>
+            <option value="cliente abriu reclamação pública">Cliente abriu reclamação pública</option>
+          </select>
+
+          <label>Perfil do negócio</label>
+          <select id="diagProfile" onchange="renderDiagnosis()">
+            <option>MEI / autônomo</option>
+            <option>Pequeno comércio</option>
+            <option>Restaurante / delivery</option>
+            <option>Serviços</option>
+            <option>Empresa com alto volume</option>
+          </select>
+
+          <label>Canal de atendimento</label>
+          <select id="diagChannel" onchange="renderDiagnosis()">
+            <option>WhatsApp</option>
+            <option>Chat</option>
+            <option>Telefone</option>
+            <option>E-mail</option>
+            <option>Reclamação pública</option>
+          </select>
+
+          <div class="actions">
+            <button class="btn primary" onclick="renderDiagnosis()">Gerar fluxo</button>
+            <button class="btn secondary" onclick="useDiagnosisInTicket()">Usar no ticket</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="diagResult" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ticket" class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Registro de atendimento</h3>
+          <p>Crie ticket sem dados sensíveis. Use apelido, protocolo interno ou nome genérico do cliente.</p>
+        </div>
+        <button class="btn secondary" onclick="copyElement('ticketPreview')">Copiar prévia</button>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <label>Identificação segura</label>
+          <input id="tkCliente" placeholder="Ex.: Cliente restaurante Centro / Protocolo 1023" />
+
+          <label>Categoria</label>
+          <select id="tkCategoria"></select>
+
+          <label>Prioridade</label>
+          <select id="tkPrioridade">
+            <option value="Crítica">Crítica</option>
+            <option value="Alta">Alta</option>
+            <option value="Média">Média</option>
+            <option value="Baixa">Baixa</option>
+          </select>
+
+          <label>Status</label>
+          <select id="tkStatus">
+            <option>Aberto</option>
+            <option>Em análise</option>
+            <option>Aguardando cliente</option>
+            <option>Escalado</option>
+            <option>Resolvido</option>
+          </select>
+
+          <label>Área responsável</label>
+          <select id="tkArea">
+            <option>Atendimento N1</option>
+            <option>Suporte técnico</option>
+            <option>Comercial / relacionamento</option>
+            <option>Financeiro / recebíveis</option>
+            <option>Risco / compliance</option>
+            <option>Logística / manutenção</option>
+            <option>Produto / engenharia</option>
+          </select>
+
+          <label>Relato do cliente</label>
+          <textarea id="tkRelato" placeholder="Descreva o que o cliente informou."></textarea>
+
+          <label>Verificações realizadas</label>
+          <textarea id="tkVerificacoes" placeholder="Ex.: conferido plano, pedido print, verificado serial, testado conexão..."></textarea>
+
+          <label>Próximo passo</label>
+          <textarea id="tkProximo" placeholder="Ex.: escalar para área X, aguardar documento, abrir visita técnica..."></textarea>
+
+          <div class="actions">
+            <button class="btn primary" onclick="saveTicket()">Salvar ticket</button>
+            <button class="btn secondary" onclick="previewTicket()">Pré-visualizar</button>
+            <button class="btn ghost" onclick="clearTicketForm()">Novo</button>
+          </div>
+        </div>
+
+        <div class="card preview-card">
+          <h4>Prévia do ticket</h4>
+          <div id="ticketPreview" class="result">
+Preencha o formulário e clique em pré-visualizar.
+
+Checklist do ticket:
+• identificação segura, sem dados sensíveis;
+• categoria correta do problema;
+• prioridade conforme impacto no cliente;
+• relato objetivo;
+• verificações realizadas;
+• próximo passo claro;
+• área responsável definida.
+          </div>
+
+          <div class="preview-help">
+            <strong>Boas práticas do registro</strong>
+            <ul>
+              <li>Escreva de forma objetiva e sem dados sensíveis.</li>
+              <li>Informe impacto real no cliente.</li>
+              <li>Registre os testes já realizados.</li>
+              <li>Defina área responsável e próximo passo.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="base" class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Base de conhecimento operacional</h3>
+          <p>Busca rápida por problema, causa provável, ação recomendada e quando escalar.</p>
+        </div>
+        <input class="search" id="kbSearch" oninput="renderKB()" placeholder="Buscar: taxa, saldo, chip, timeout, aluguel..." />
+      </div>
+
+      <div class="card table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>Problema</th>
+              <th>Causa provável</th>
+              <th>Ação rápida</th>
+              <th>Escalar quando</th>
+            </tr>
+          </thead>
+          <tbody id="kbTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="taxas" class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Auditoria de promessa comercial</h3>
+          <p>Calcula impacto de taxa prometida x taxa aplicada e ajuda a montar o argumento do ticket.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <label>Faturamento mensal estimado do cliente (R$)</label>
+          <input type="number" id="fatMensal" value="20000" step="100" />
+
+          <label>% vendido no débito</label>
+          <input type="number" id="percDebito" value="40" step="1" />
+
+          <label>% vendido no crédito à vista</label>
+          <input type="number" id="percCredito" value="35" step="1" />
+
+          <label>% vendido parcelado</label>
+          <input type="number" id="percParcelado" value="25" step="1" />
+
+          <div class="split">
+            <div>
+              <label>Débito prometido (%)</label>
+              <input type="number" id="debPrometido" value="1.39" step="0.01" />
+            </div>
+            <div>
+              <label>Débito aplicado (%)</label>
+              <input type="number" id="debAplicado" value="1.79" step="0.01" />
+            </div>
+          </div>
+
+          <div class="split">
+            <div>
+              <label>Crédito prometido (%)</label>
+              <input type="number" id="credPrometido" value="3.15" step="0.01" />
+            </div>
+            <div>
+              <label>Crédito aplicado (%)</label>
+              <input type="number" id="credAplicado" value="3.89" step="0.01" />
+            </div>
+          </div>
+
+          <div class="split">
+            <div>
+              <label>Parcelado prometido (%)</label>
+              <input type="number" id="parcPrometido" value="4.99" step="0.01" />
+            </div>
+            <div>
+              <label>Parcelado aplicado (%)</label>
+              <input type="number" id="parcAplicado" value="5.99" step="0.01" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn primary" onclick="calcAudit()">Calcular impacto</button>
+            <button class="btn secondary" onclick="copyElement('auditResult')">Copiar análise</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="auditResult" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="recebiveis" class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Simulador operacional de recebíveis</h3>
+          <p>Para explicar venda, taxa estimada, valor líquido e prazo aproximado. Não substitui extrato oficial.</p>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <label>Valor da venda (R$)</label>
+          <input id="recValor" type="number" value="1000" step="0.01">
+
+          <label>Tipo da venda</label>
+          <select id="recTipo">
+            <option value="Débito">Débito</option>
+            <option value="Crédito à vista">Crédito à vista</option>
+            <option value="Crédito parcelado">Crédito parcelado</option>
+            <option value="Pix">Pix</option>
+            <option value="Link de pagamento">Link de pagamento</option>
+          </select>
+
+          <label>Parcelas</label>
+          <input id="recParcelas" type="number" value="3" min="1" max="18">
+
+          <label>Taxa total estimada (%)</label>
+          <input id="recTaxa" type="number" value="3.99" step="0.01">
+
+          <label>Antecipação ativa?</label>
+          <select id="recAntecipacao">
+            <option>Não</option>
+            <option>Sim</option>
+          </select>
+
+          <div class="actions">
+            <button class="btn primary" onclick="calcReceivable()">Simular</button>
+            <button class="btn secondary" onclick="copyElement('recResult')">Copiar explicação</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="recResult" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="mensagens" class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Mensagens seguras para o cliente</h3>
+          <p>Modelos com empatia, clareza e sem promessa indevida.</p>
+        </div>
+      </div>
+
+      <div class="message-layout">
+        <div class="card">
+          <label>Situação</label>
+          <select id="msgType" onchange="renderMessage()"></select>
+
+          <label>Tom</label>
+          <select id="msgTone" onchange="renderMessage()">
+            <option>Direto e profissional</option>
+            <option>Empático</option>
+            <option>Formal</option>
+            <option>Retenção comercial</option>
+          </select>
+
+          <label>Canal</label>
+          <select id="msgCanal" onchange="renderMessage()">
+            <option>WhatsApp</option>
+            <option>Chat</option>
+            <option>E-mail</option>
+            <option>Telefone</option>
+          </select>
+
+          <div class="actions">
+            <button class="btn primary" onclick="renderMessage()">Gerar mensagem</button>
+            <button class="btn secondary" onclick="copyElement('msgResult')">Copiar</button>
+          </div>
+        </div>
+
+        <div class="card span-2">
+          <div id="msgResult" class="result"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gestao" class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Gestão de tickets</h3>
+          <p>Lista local com filtros rápidos, atualização de status e análise de causa raiz.</p>
+        </div>
+        <div class="actions">
+          <select id="filterStatus" onchange="renderTickets()">
+            <option value="">Todos os status</option>
+            <option>Aberto</option>
+            <option>Em análise</option>
+            <option>Aguardando cliente</option>
+            <option>Escalado</option>
+            <option>Resolvido</option>
+          </select>
+          <select id="filterCategoria" onchange="renderTickets()">
+            <option value="">Todas as categorias</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ticketList" class="ticket-list"></div>
+    </section>
+
+
+    <section id="treinamento" class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Treinamento de Colaboradores</h3>
+          <p>Ambiente digital de capacitação operacional, com módulos por área, 15 questões comentadas, resultado, revisão e ranking local.</p>
+        </div>
+        <div class="actions">
+          <a class="btn training-btn big-training" href="treinamento.html">🚀 Abrir Treinamento de Colaboradores</a>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <h4>Estrutura do treinamento</h4>
+          <p class="muted">
+            O treinamento foi incluído como página própria dentro do pacote para facilitar envio, teste e apresentação.
+            Cada módulo possui 15 questões objetivas com comentário imediato após a resposta.
+          </p>
+          <div class="actions">
+            <a class="btn training-btn" href="treinamento.html">🎯 Acessar treinamento</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Recursos do treinamento</h4>
+          <ul class="clean-list">
+            <li>10 módulos de treinamento operacional</li>
+            <li>150 questões comentadas no total</li>
+            <li>Cronômetro opcional</li>
+            <li>Resultado final por módulo</li>
+            <li>Revisão comentada</li>
+            <li>Ranking local salvo no navegador</li>
+          </ul>
+        </div>
+
+        <div class="card span-2">
+          <h4>Módulos do treinamento</h4>
+          <div class="module-tags">
+            <span>Fundamentos de Meios de Pagamento</span>
+            <span>Operação da Maquininha</span>
+            <span>Cadastro e Ativação</span>
+            <span>Taxas e Planos</span>
+            <span>Recebíveis e Antecipação</span>
+            <span>Pix, Link e Aplicativo</span>
+            <span>Falhas Técnicas</span>
+            <span>Risco e Chargeback</span>
+            <span>Atendimento e Ticket</span>
+            <span>Retenção e Melhoria Contínua</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <div class="section-head">
+        <div>
+          <h3>Próximas versões</h3>
+          <p>Versão demonstrativa integrada para apresentação da ideia.</p>
+        </div>
+      </div>
+
+      <div class="roadmap">
+        <div class="road active"><b>Demo atual</b><span>Diagnóstico, tickets, base, cálculo de impacto, gestão local e treinamento digital integrado.</span></div>
+        <div class="road"><b>Validação</b><span>Apresentar para profissional da área, coletar sugestões e ajustar fluxos reais.</span></div>
+        <div class="road"><b>Versão futura</b><span>Importação CSV de chamados reais, dashboard gerencial e base editável.</span></div>
+        <div class="road"><b>Acessibilidade</b><span>Adicionar seção específica para profissionais PCD após validação da solução operacional.</span></div>
+      </div>
+    </section>
+    <section class="wrap section">
+      <div class="legal-box">
+        <h3>Avisos importantes para apresentação</h3>
+        <p>
+          <strong>Somente demonstração:</strong> esta plataforma é um protótipo visual e funcional para apresentar uma ideia.
+          Não realiza transações, não consulta sistemas reais, não acessa dados de clientes e não possui integração com adquirentes,
+          bancos, bandeiras, aplicativos ou sistemas internos.
+        </p>
+        <p>
+          <strong>Autoria/idealização:</strong> Idealização e desenvolvimento conceitual: Carlos André Tavares de Lima — Pós-graduado em Ciência de Dados e Inteligência Artificial; Desenvolvedor de Projetos Digitais, Plataformas Operacionais, Soluções Educacionais e Simulados Interativos.
+        </p>
+        <p>
+          <strong>Uso seguro:</strong> os exemplos devem usar dados fictícios. Não inserir CPF, número de cartão, CVV,
+          senha, dados bancários, documentos reais, informações sigilosas ou dados pessoais de clientes.
+        </p>
+        <p>
+          <strong>Nomenclatura:</strong> PaySupport Flow Demo — Plataforma Demonstrativa de Suporte, Diagnóstico e Treinamento
+          para Operações de Maquininhas e Meios de Pagamento.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="floating">
+    <button onclick="document.body.classList.toggle('light')" title="Tema">☼</button>
+    <button onclick="fontUp()" title="Aumentar fonte">A+</button>
+    <button onclick="fontDown()" title="Reduzir fonte">A-</button>
+    <button onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Topo">↑</button>
+  </div>
+
+  <footer>
+    <div class="wrap">
+      <b>PaySupport Flow Demo</b>
+      <span>Idealização e desenvolvimento conceitual: Carlos André Tavares de Lima — Pós-graduado em Ciência de Dados e Inteligência Artificial; Desenvolvedor de Projetos Digitais, Plataformas Operacionais, Soluções Educacionais e Simulados Interativos. Protótipo demonstrativo, independente e sem vínculo com empresas, bancos, bandeiras ou instituições financeiras.</span>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

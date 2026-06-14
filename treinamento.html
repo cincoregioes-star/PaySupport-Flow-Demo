@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Treinamento de Colaboradores PaySupport Flow Demo</title>
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-green: #22d58b;
+            --neon-pink: #ff00e6;
+            --bg-dark: #07111f;
+            --card: #101f34;
+            --card2: #172b46;
+            --green: #39ff14;
+            --red: #ff003c;
+            --yellow: #ffd166;
+            --muted: #a9bfd4;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background:
+              radial-gradient(circle at 10% 0%, rgba(34,213,139,.16), transparent 30%),
+              radial-gradient(circle at 85% 5%, rgba(0,243,255,.16), transparent 30%),
+              var(--bg-dark);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        header {
+            width: 100%;
+            text-align: center;
+            padding: 20px 15px;
+            border-bottom: 3px solid var(--neon-green);
+            box-shadow: 0 0 20px rgba(34,213,139,.55);
+            background: rgba(0,0,0,0.92);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        header h1 {
+            color: var(--neon-green);
+            text-shadow: 0 0 15px var(--neon-green);
+            font-size: 1.85rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        header p {
+            font-size: 1.02rem;
+            margin-top: 8px;
+            color: var(--neon-blue);
+            font-weight: bold;
+        }
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 860px;
+            padding: 25px 15px;
+            flex-direction: column;
+            align-items: center;
+        }
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.45s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--neon-blue);
+            background: transparent;
+            color: white;
+            border-radius: 10px;
+            font-size: 1.02rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            line-height: 1.35;
+        }
+        .btn:hover:not(:disabled) {
+            background: rgba(0,243,255,.17);
+            box-shadow: 0 0 18px rgba(0,243,255,.4);
+            transform: translateY(-1px);
+        }
+        .btn.correct {
+            background: var(--green);
+            border-color: var(--green);
+            color: black;
+        }
+        .btn.wrong {
+            background: var(--red);
+            border-color: var(--red);
+            color: white;
+        }
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: .95;
+        }
+        .btn-voltar {
+            border-color: #666;
+            color: #ccc;
+            margin-top: 20px;
+        }
+        .btn-voltar:hover {
+            background: #333;
+            color: white;
+        }
+        .primary {
+            border-color: var(--neon-green);
+            background: rgba(34,213,139,.12);
+        }
+        .primary:hover {
+            background: var(--neon-green) !important;
+            color: #06120d;
+            box-shadow: 0 0 20px rgba(34,213,139,.65) !important;
+        }
+        #question-text {
+            font-size: 1.22rem;
+            text-align: center;
+            margin: 20px 0;
+            min-height: 90px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+        .status-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            font-size: 1.05rem;
+            color: var(--neon-blue);
+            font-weight: bold;
+            flex-wrap: wrap;
+        }
+        .grid-modulos {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            width: 100%;
+            max-width: 780px;
+        }
+        .module-card {
+            background: linear-gradient(145deg, rgba(16,31,52,.95), rgba(23,43,70,.9));
+            border: 1px solid rgba(0,243,255,.22);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 0 22px rgba(0,243,255,.08);
+        }
+        .module-card h3 {
+            color: var(--neon-green);
+            margin-bottom: 8px;
+            font-size: 1.08rem;
+        }
+        .module-card p {
+            color: var(--muted);
+            font-size: .92rem;
+            min-height: 44px;
+            line-height: 1.35;
+            margin-bottom: 12px;
+        }
+        .result-box {
+            background: var(--card);
+            padding: 30px 22px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 0 25px rgba(0,243,255,0.25);
+            margin: 15px 0;
+            width: 100%;
+        }
+        .info-box, .comentario-box, .review-card {
+            width: 100%;
+            background: rgba(255,255,255,0.045);
+            border: 1px solid rgba(0,243,255,0.2);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .comentario-box {
+            display:none;
+            border-color: rgba(34,213,139,.45);
+            box-shadow: 0 0 18px rgba(34,213,139,.08);
+        }
+        .comentario-box strong { color: var(--neon-green); }
+        .mini {
+            font-size: 0.95rem;
+            color: #d7d7d7;
+        }
+        .pill {
+            display:inline-flex;
+            align-items:center;
+            gap:6px;
+            border:1px solid rgba(255,255,255,.14);
+            border-radius:999px;
+            padding:6px 10px;
+            color:var(--muted);
+            font-size:.86rem;
+            margin:3px;
+            background:rgba(255,255,255,.04);
+        }
+        .progress {
+            width:100%;
+            background:rgba(255,255,255,.09);
+            border-radius:999px;
+            height:12px;
+            overflow:hidden;
+            margin: 8px 0 16px;
+        }
+        .progress span {
+            display:block;
+            height:100%;
+            width:0%;
+            background:linear-gradient(90deg,var(--neon-green),var(--neon-blue));
+            transition:.25s;
+        }
+        .review-card h3 {
+            color: var(--neon-blue);
+            margin-bottom: 8px;
+        }
+        .review-card p {
+            margin: 8px 0;
+            color: #e8f5ff;
+        }
+        .ok { color: var(--green); font-weight:bold; }
+        .bad { color: #ff8fa0; font-weight:bold; }
+        .ranking-item {
+            width:100%;
+            display:flex;
+            justify-content:space-between;
+            gap:12px;
+            padding:10px 0;
+            border-bottom:1px solid rgba(255,255,255,.11);
+            color:#eaf8ff;
+        }
+        @media (max-width: 640px) {
+            header h1 { font-size: 1.38rem; letter-spacing: 2px; }
+            header p { font-size: .9rem; }
+            .grid-modulos { grid-template-columns: 1fr; }
+            #question-text { font-size: 1.08rem; min-height: 80px; }
+            .status-bar { font-size: .95rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>TREINAMENTO DE COLABORADORES</h1>
+    <p>PaySupport Flow Demo • Maquininhas • Meios de Pagamento</p>
+</header>
+
+<div id="screen-start" class="screen active">
+    <h2 style="margin: 28px 0 16px; font-size: 1.8rem; color: var(--neon-green); text-align:center;">
+        Escolha o módulo de capacitação
+    </h2>
+
+    
+    <div class="info-box" style="border-color:rgba(255,209,102,.45); background:rgba(255,209,102,.08);">
+        <p style="font-size:1.02rem; color:#ffd166;"><strong>AVISO:</strong> Treinamento demonstrativo e independente.</p>
+        <p class="mini">
+            <strong>Idealização e desenvolvimento conceitual: Carlos André Tavares de Lima — Pós-graduado em Ciência de Dados e Inteligência Artificial; Desenvolvedor de Projetos Digitais, Plataformas Operacionais, Soluções Educacionais e Treinamentos Interativos.</strong> Não representa treinamento oficial,
+            certificação, sistema interno, parceria ou material homologado por empresas de maquininhas, bancos,
+            bandeiras ou instituições financeiras.
+        </p>
+    </div>
+
+    <div class="info-box">
+        <p style="font-size:1.05rem; margin-bottom:12px;"><strong>Estrutura:</strong> 10 módulos da área de maquininhas, pagamentos, suporte, taxas, recebíveis e atendimento.</p>
+        <p class="mini">Cada módulo possui 15 questões objetivas com comentário explicativo após a resposta.</p>
+        <div style="margin-top:12px;">
+            <span class="pill">📟 Maquininhas</span>
+            <span class="pill">💳 Cartões</span>
+            <span class="pill">💸 Recebíveis</span>
+            <span class="pill">⚠️ Risco</span>
+            <span class="pill">🎧 Suporte</span>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 25px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:1.05rem; cursor:pointer; justify-content:center;">
+            <input type="checkbox" id="timer-toggle"> Ativar cronômetro (45 segundos por questão)
+        </label>
+    </div>
+
+    <div class="grid-modulos" id="grid-modulos"></div>
+
+    <button class="btn btn-voltar" onclick="window.location.href='index.html'">Voltar para a plataforma</button>
+
+    <div class="result-box" style="margin-top:25px;">
+        <h3 style="color:var(--neon-blue); margin-bottom:12px;">Ranking local</h3>
+        <div id="ranking-list"></div>
+        <button class="btn btn-voltar" onclick="limparRanking()">Limpar Ranking</button>
+    </div>
+</div>
+
+<div id="screen-quiz" class="screen">
+    <div class="status-bar">
+        <span id="materia-titulo">Módulo</span>
+        <span id="contador-questao">1/15</span>
+        <span id="score-mini">Acertos: 0</span>
+    </div>
+
+    <div class="progress"><span id="progress-fill"></span></div>
+    <div id="timer-container" style="display:none; margin-bottom:15px; font-size:1.35rem; color:var(--neon-green); font-weight:bold;"></div>
+
+    <div id="question-text">Carregando questão...</div>
+    <div id="options-container" style="width:100%; display:flex; flex-direction:column; gap:12px;"></div>
+
+    <div id="comentario-box" class="comentario-box"></div>
+
+    <button id="next-btn" class="btn primary" onclick="proximaQuestao()" style="display:none;">PRÓXIMA QUESTÃO</button>
+    <button class="btn btn-voltar" onclick="voltarInicio()">🔙 VOLTAR AO MENU</button>
+</div>
+
+<div id="screen-result" class="screen">
+    <div class="result-box">
+        <h2 style="font-size: 2.15rem; color: var(--neon-green);">FIM DO MÓDULO!</h2>
+        <div id="score-display" style="font-size: 4.2rem; font-weight: bold; color: var(--neon-blue); margin: 15px 0;">0/15</div>
+        <div id="percent-display" style="font-size: 1.6rem; margin-bottom: 18px;"></div>
+        <p id="feedback-db" style="color: var(--neon-pink); font-size: 1.14rem; line-height: 1.5;"></p>
+    </div>
+
+    <button class="btn primary" onclick="verRevisao()">VER REVISÃO COMENTADA</button>
+    <button class="btn" onclick="reiniciarMesmoTreinamento()">REINICIAR ESTE MÓDULO</button>
+    <button class="btn btn-voltar" onclick="voltarInicio()">VOLTAR AO MENU PRINCIPAL</button>
+</div>
+
+<div id="screen-review" class="screen">
+    <h2 style="color: var(--neon-green); margin-bottom: 15px; text-align:center;">Revisão comentada</h2>
+    <div id="review-content" style="width:100%;"></div>
+    <button class="btn" onclick="reiniciarMesmoTreinamento()">REFAZER MÓDULO</button>
+    <button class="btn btn-voltar" onclick="voltarInicio()">VOLTAR AO MENU</button>
+</div>
+
+<audio id="audio-correct" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_0625c1539c.mp3?filename=success-1-6297.mp3"></audio>
+<audio id="audio-wrong" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_c6ccf3232f.mp3?filename=error-126627.mp3"></audio>
+
+<script>
+const bancoQuestoes = {
+  "Fundamentos de Meios de Pagamento": [
+    [
+      "Qual é a função principal de uma maquininha de cartão?",
+      [
+        "Emitir nota fiscal automaticamente",
+        "Capturar e transmitir uma transação de pagamento",
+        "Guardar dinheiro físico do lojista",
+        "Substituir a conta bancária do cliente"
+      ],
+      1,
+      "A maquininha captura dados da venda e transmite a transação para validação, autorização e liquidação."
+    ],
+    [
+      "Em uma venda com cartão, quem normalmente autoriza ou recusa a compra?",
+      [
+        "O atendente da loja",
+        "O banco emissor/cartão do comprador",
+        "A bobina da maquininha",
+        "O entregador da máquina"
+      ],
+      1,
+      "A autorização depende principalmente do emissor do cartão, considerando limite, senha, segurança e regras do portador."
+    ],
+    [
+      "O que é adquirência?",
+      [
+        "Serviço de receber, processar e liquidar pagamentos para o lojista",
+        "Entrega física da maquininha",
+        "Venda de internet móvel",
+        "Contrato de aluguel comercial"
+      ],
+      0,
+      "A adquirente conecta o lojista às bandeiras, emissores e liquidação dos pagamentos."
+    ],
+    [
+      "Qual elemento identifica uma transação de cartão em muitos atendimentos?",
+      [
+        "Cor da maquininha",
+        "NSU ou código de autorização",
+        "Nome do vendedor apenas",
+        "Endereço da loja apenas"
+      ],
+      1,
+      "NSU e autorização ajudam a localizar a transação no sistema e no extrato."
+    ],
+    [
+      "O que é bandeira do cartão?",
+      [
+        "Empresa/arranjo que define regras da rede do cartão",
+        "Nome do banco do lojista",
+        "Modelo físico da máquina",
+        "Número de parcelas da venda"
+      ],
+      0,
+      "Bandeiras como Visa, Mastercard ou Elo organizam regras de aceitação, comunicação e disputa."
+    ],
+    [
+      "Débito e crédito se diferenciam principalmente por:",
+      [
+        "Tipo de comprovante impresso",
+        "Origem e prazo do dinheiro",
+        "Tamanho da maquininha",
+        "Uso obrigatório de Wi-Fi"
+      ],
+      1,
+      "No débito, o valor sai da conta do comprador; no crédito, entra na fatura/limite e pode ter prazos diferentes."
+    ],
+    [
+      "O que é liquidação de uma venda?",
+      [
+        "Momento em que o comprador digita a senha",
+        "Processo até o valor ficar disponível ao lojista",
+        "Troca da bobina da maquininha",
+        "Cancelamento do cadastro"
+      ],
+      1,
+      "Liquidação é o caminho entre venda aprovada e disponibilização/repasse ao lojista."
+    ],
+    [
+      "Uma transação aprovada significa necessariamente que o dinheiro já caiu na conta?",
+      [
+        "Sim, sempre no mesmo segundo",
+        "Não, depende da agenda de recebíveis e modalidade",
+        "Sim, exceto no Pix",
+        "Não existe transação aprovada"
+      ],
+      1,
+      "A aprovação confirma a compra, mas o repasse depende do prazo, agenda, plano e eventuais análises."
+    ],
+    [
+      "Qual é uma informação segura para registrar em ticket?",
+      [
+        "Senha do cartão do cliente",
+        "Número completo do cartão",
+        "Código de autorização/NSU quando disponível",
+        "CVV do cartão"
+      ],
+      2,
+      "NSU/autorização ajudam na localização. Senha, CVV e cartão completo não devem ser registrados."
+    ],
+    [
+      "O que significa conciliação de pagamentos?",
+      [
+        "Comparar vendas realizadas com valores recebidos",
+        "Atualizar a tela da máquina",
+        "Colocar papel na bobina",
+        "Desligar o Wi-Fi"
+      ],
+      0,
+      "Conciliação confere se o que foi vendido bate com extratos, taxas, prazos e valores recebidos."
+    ],
+    [
+      "Qual é a melhor atitude ao explicar uma recusa de cartão?",
+      [
+        "Garantir que a empresa recusou sem motivo",
+        "Orientar que a recusa pode vir do emissor e sugerir outro meio de pagamento",
+        "Pedir a senha do cliente",
+        "Mandar tentar infinitas vezes"
+      ],
+      1,
+      "Recusa pode estar ligada ao emissor, limite, senha, segurança ou regras do cartão."
+    ],
+    [
+      "O que é comprovante de venda?",
+      [
+        "Documento que registra a transação realizada",
+        "Contrato de aluguel da loja",
+        "Foto da maquininha",
+        "Mensagem informal sem dados"
+      ],
+      0,
+      "O comprovante ajuda a identificar venda, valor, data, forma de pagamento e código da transação."
+    ],
+    [
+      "Em meios de pagamento, 'portador' geralmente é:",
+      [
+        "O dono da maquininha",
+        "A pessoa que usa o cartão para pagar",
+        "O técnico da manutenção",
+        "O atendente do suporte"
+      ],
+      1,
+      "Portador é o titular/usuário do cartão ou instrumento de pagamento."
+    ],
+    [
+      "O que é estabelecimento comercial no contexto de adquirência?",
+      [
+        "A empresa ou pessoa que vende e recebe pela maquininha",
+        "A bandeira do cartão",
+        "O banco do comprador",
+        "A operadora do chip"
+      ],
+      0,
+      "É o lojista/cliente comercial que usa o serviço para receber pagamentos."
+    ],
+    [
+      "Por que o suporte precisa diferenciar problema técnico de problema financeiro?",
+      [
+        "Porque todos têm a mesma solução",
+        "Porque cada tipo exige área, evidência e procedimento diferente",
+        "Porque o técnico decide taxas",
+        "Porque o financeiro troca bobina"
+      ],
+      1,
+      "Falhas técnicas, taxas, recebíveis e risco seguem fluxos e responsáveis diferentes."
+    ]
+  ],
+  "Modelos, Uso e Operação da Maquininha": [
+    [
+      "Qual informação ajuda a abrir troca ou manutenção de equipamento?",
+      [
+        "Senha do cartão",
+        "Número de série/modelo da maquininha",
+        "CPF completo do comprador",
+        "Cor da roupa do cliente"
+      ],
+      1,
+      "Serial e modelo identificam o equipamento e ajudam na logística/técnica."
+    ],
+    [
+      "Quando a maquininha está lenta, o primeiro diagnóstico deve considerar:",
+      [
+        "Apenas cancelamento do cliente",
+        "Conexão, software, bateria e recorrência do problema",
+        "Somente a taxa do plano",
+        "Número de funcionários da loja"
+      ],
+      1,
+      "Lentidão pode ser rede, versão, processamento, hardware ou uso intenso."
+    ],
+    [
+      "Uma maquininha com bobina precisa de atenção em:",
+      [
+        "Papel compatível, encaixe e impressora térmica",
+        "Cor do cartão",
+        "Nome do comprador",
+        "Apenas plano de antecipação"
+      ],
+      0,
+      "Problemas de impressão podem vir de bobina errada, tampa aberta, papel invertido ou falha física."
+    ],
+    [
+      "Se o cliente recebeu modelo diferente do solicitado, a categoria correta é:",
+      [
+        "Falha de transação",
+        "Erro logístico/troca de equipamento",
+        "Chargeback",
+        "Recusa do emissor"
+      ],
+      1,
+      "Modelo errado envolve pedido, entrega, logística e possível substituição."
+    ],
+    [
+      "O que fazer antes de solicitar visita técnica?",
+      [
+        "Coletar serial, problema, evidência e testes já feitos",
+        "Pedir senha do cliente",
+        "Excluir o cadastro",
+        "Garantir troca imediata sem verificar nada"
+      ],
+      0,
+      "A visita técnica deve ser aberta com dados mínimos para evitar retrabalho."
+    ],
+    [
+      "Uma máquina que não liga pode ter como causa:",
+      [
+        "Bateria descarregada, fonte, cabo ou falha de hardware",
+        "Taxa de crédito alta",
+        "Chargeback",
+        "Senha errada do cartão"
+      ],
+      0,
+      "Problema de energia deve começar por carregador, tomada, bateria, cabo e hardware."
+    ],
+    [
+      "Qual alternativa é uma orientação segura para tela travada?",
+      [
+        "Bater na máquina",
+        "Reiniciar conforme procedimento oficial e registrar recorrência",
+        "Pedir ao comprador para informar o CVV",
+        "Ignorar o erro"
+      ],
+      1,
+      "Reinício controlado e registro da recorrência são ações seguras."
+    ],
+    [
+      "Em caso de falha física visível, o atendente deve:",
+      [
+        "Pedir foto/evidência e abrir fluxo de manutenção",
+        "Mandar o cliente abrir o equipamento",
+        "Pedir cartão completo do comprador",
+        "Cancelar todas as vendas"
+      ],
+      0,
+      "Evidência e serial ajudam a classificar troca, visita ou manutenção."
+    ],
+    [
+      "Qual dado não deve ser usado como identificação pública no ticket?",
+      [
+        "Protocolo interno",
+        "Nome genérico do estabelecimento",
+        "Número completo do cartão",
+        "Serial da maquininha"
+      ],
+      2,
+      "Número completo do cartão é sensível e não deve ser registrado em atendimento comum."
+    ],
+    [
+      "Se a máquina imprime comprovante em branco, uma causa possível é:",
+      [
+        "Bobina térmica invertida ou incompatível",
+        "Taxa de aluguel",
+        "Falta de limite do comprador",
+        "Parcelamento sem juros"
+      ],
+      0,
+      "Bobina térmica precisa estar correta e posicionada no sentido certo."
+    ],
+    [
+      "O que significa parear maquininha com aplicativo?",
+      [
+        "Vincular equipamento ao app/conta para operação",
+        "Pintar a máquina",
+        "Trocar chip do cliente",
+        "Cancelar recebíveis"
+      ],
+      0,
+      "Alguns modelos exigem conexão/vinculação com app para funcionar corretamente."
+    ],
+    [
+      "Uma boa base de conhecimento deve trazer:",
+      [
+        "Problema, causa provável, ação rápida e quando escalar",
+        "Apenas frases motivacionais",
+        "Dados pessoais completos",
+        "Senhas internas"
+      ],
+      0,
+      "Esses quatro campos orientam o atendimento com segurança e padrão."
+    ],
+    [
+      "Qual é a melhor prática ao lidar com equipamento recorrente em falha?",
+      [
+        "Registrar modelo, serial, região, horário e frequência",
+        "Resolver só verbalmente",
+        "Ignorar se funcionar uma vez",
+        "Culpar sempre o cliente"
+      ],
+      0,
+      "Recorrência precisa virar dado para logística, suporte e produto."
+    ],
+    [
+      "Se a maquininha caiu na água, a orientação mais segura é:",
+      [
+        "Usar imediatamente no carregador",
+        "Não ligar, registrar dano e orientar fluxo técnico",
+        "Secar no micro-ondas",
+        "Inserir cartão para testar"
+      ],
+      1,
+      "Segurança do equipamento e do usuário vem primeiro."
+    ],
+    [
+      "Por que padronizar testes técnicos?",
+      [
+        "Para reduzir retrabalho e evitar orientações diferentes",
+        "Para aumentar confusão",
+        "Para excluir tickets",
+        "Para trocar todas as máquinas sem análise"
+      ],
+      0,
+      "Padronização melhora tempo de resolução e qualidade da escalada."
+    ]
+  ],
+  "Cadastro, Conta e Ativação": [
+    [
+      "O que é ativação da maquininha?",
+      [
+        "Processo que libera o equipamento/conta para operar",
+        "Compra de bobina",
+        "Cancelamento do plano",
+        "Contestação de venda"
+      ],
+      0,
+      "A ativação vincula equipamento, cadastro e condições operacionais."
+    ],
+    [
+      "Uma pendência cadastral pode impactar:",
+      [
+        "Recebimento, ativação ou liberação de serviços",
+        "Somente cor da tela",
+        "A senha do cartão do comprador",
+        "O clima da região"
+      ],
+      0,
+      "Cadastro inconsistente pode bloquear recursos, entregas, recebíveis ou validação."
+    ],
+    [
+      "Qual canal é mais adequado para envio de documentos sensíveis?",
+      [
+        "Canal oficial e seguro da empresa",
+        "Grupo aberto de WhatsApp",
+        "Comentário em rede social",
+        "Mensagem pública"
+      ],
+      0,
+      "Documentos devem transitar por canal oficial e protegido."
+    ],
+    [
+      "No ticket de cadastro, o atendente deve registrar:",
+      [
+        "Tipo de pendência e orientação dada",
+        "Foto aberta de documento sensível",
+        "Senha do cliente",
+        "Cartão completo"
+      ],
+      0,
+      "Registre a natureza da pendência, não dados completos desnecessários."
+    ],
+    [
+      "Divergência de conta bancária pode causar:",
+      [
+        "Falha no recebimento/repasse",
+        "Melhora automática de sinal",
+        "Bobina em branco",
+        "Senha inválida no cartão do comprador"
+      ],
+      0,
+      "Conta divergente pode impedir ou atrasar repasses."
+    ],
+    [
+      "Quando o cliente altera dados cadastrais, o suporte deve:",
+      [
+        "Orientar procedimento oficial e prazo de análise",
+        "Prometer aprovação imediata",
+        "Pedir senha por telefone",
+        "Alterar qualquer dado sem validação"
+      ],
+      0,
+      "Alterações exigem validação e cuidado com segurança."
+    ],
+    [
+      "Qual é uma boa identificação segura para ticket?",
+      [
+        "Protocolo interno ou apelido operacional",
+        "CPF completo",
+        "Senha bancária",
+        "Número completo do cartão"
+      ],
+      0,
+      "Use referência interna sem expor dados sensíveis."
+    ],
+    [
+      "A aprovação cadastral pode envolver:",
+      [
+        "Validação de identidade, CNPJ, conta e atividade",
+        "Somente escolha de cor da máquina",
+        "Apenas opinião do atendente",
+        "Troca de bobina"
+      ],
+      0,
+      "Cadastro verifica dados mínimos para operação e segurança."
+    ],
+    [
+      "Se o cliente diz que não consegue acessar o app, o primeiro passo é:",
+      [
+        "Verificar login, versão, conexão e recuperação de acesso",
+        "Pedir senha completa",
+        "Cancelar conta",
+        "Trocar todas as taxas"
+      ],
+      0,
+      "Triagem de acesso deve ser segura e sem coleta indevida de senha."
+    ],
+    [
+      "Cadastro duplicado pode causar:",
+      [
+        "Conflito de ativação, recebíveis ou equipamento",
+        "Aumento automático de vendas",
+        "Melhor conexão",
+        "Impressão de comprovante"
+      ],
+      0,
+      "Duplicidade pode gerar confusão operacional e financeira."
+    ],
+    [
+      "Um bom fluxo de ativação deve mostrar:",
+      [
+        "Status, pendência, próximo passo e responsável",
+        "Somente publicidade",
+        "Dados sigilosos expostos",
+        "Senha interna"
+      ],
+      0,
+      "Transparência operacional reduz contatos repetidos."
+    ],
+    [
+      "Quando a ativação demora, a melhor resposta é:",
+      [
+        "Explicar status, pendência e próximo passo sem prometer indevidamente",
+        "Ignorar o cliente",
+        "Garantir prazo sem consultar",
+        "Pedir dados inseguros"
+      ],
+      0,
+      "Comunicação segura informa o que está em análise e o que falta."
+    ],
+    [
+      "Por que cadastro e risco se relacionam?",
+      [
+        "Porque dados inconsistentes podem gerar análise de segurança",
+        "Porque cadastro troca bobina",
+        "Porque risco define cor da máquina",
+        "Porque não há relação"
+      ],
+      0,
+      "Dados e transações precisam coerência para segurança operacional."
+    ],
+    [
+      "Qual informação ajuda no acompanhamento de entrega/ativação?",
+      [
+        "Protocolo, pedido, endereço de atendimento e status",
+        "CVV do cartão",
+        "Senha do app",
+        "Número completo da conta"
+      ],
+      0,
+      "Esses dados acompanham o fluxo sem expor dados sensíveis demais."
+    ],
+    [
+      "A melhor prática em atendimento cadastral é:",
+      [
+        "Orientar canal oficial e registrar apenas o necessário",
+        "Pedir documentos por comentário público",
+        "Coletar senhas",
+        "Prometer liberação sem análise"
+      ],
+      0,
+      "Minimização de dados e canal seguro reduzem risco."
+    ]
+  ],
+  "Taxas, Planos e Aluguel": [
+    [
+      "Taxa prometida diferente da aplicada exige primeiro:",
+      [
+        "Coletar proposta/print/protocolo e comparar plano ativo",
+        "Trocar a maquininha",
+        "Pedir senha do cartão",
+        "Encerrar o atendimento"
+      ],
+      0,
+      "A comparação entre promessa e plano ativo depende de evidências."
+    ],
+    [
+      "O que é aluguel da maquininha?",
+      [
+        "Cobrança recorrente pelo uso do equipamento/serviço quando aplicável",
+        "Taxa cobrada pelo banco emissor do comprador",
+        "Valor de cada bobina sempre",
+        "Código da transação"
+      ],
+      0,
+      "Alguns planos podem ter aluguel ou isenção condicionada."
+    ],
+    [
+      "Regra de isenção de aluguel geralmente depende de:",
+      [
+        "Faturamento mínimo ou condição contratual",
+        "Cor da máquina",
+        "Quantidade de atendentes",
+        "Marca do cartão do comprador"
+      ],
+      0,
+      "A isenção costuma ter regras do plano, como volume mínimo."
+    ],
+    [
+      "Qual é a melhor forma de explicar taxa ao cliente?",
+      [
+        "Mostrar modalidade, percentual, valor bruto, desconto e líquido",
+        "Dizer apenas 'é assim mesmo'",
+        "Culpar o banco sempre",
+        "Evitar qualquer cálculo"
+      ],
+      0,
+      "Explicação com números reduz dúvida e reclamação."
+    ],
+    [
+      "Taxa de antecipação está ligada a:",
+      [
+        "Receber antes do prazo normal mediante custo",
+        "Trocar bobina",
+        "Ligar Wi-Fi",
+        "Cancelar senha"
+      ],
+      0,
+      "Antecipação adianta recebíveis, normalmente com desconto/custo."
+    ],
+    [
+      "Se o cliente vende muito parcelado, qual ponto é crítico?",
+      [
+        "Custo total do parcelamento e antecipação",
+        "Tamanho da bobina apenas",
+        "Cor do cartão",
+        "Volume do som da máquina"
+      ],
+      0,
+      "Parcelado pode ter taxas diferentes e impacto maior no líquido."
+    ],
+    [
+      "Impacto mensal de taxa divergente serve para:",
+      [
+        "Medir prejuízo estimado e priorizar revisão",
+        "Aumentar a lentidão da máquina",
+        "Apagar vendas",
+        "Trocar senha"
+      ],
+      0,
+      "O cálculo mostra urgência e materialidade da reclamação."
+    ],
+    [
+      "Uma cobrança indevida deve ser tratada com:",
+      [
+        "Verificação de contrato, histórico, plano e evidências",
+        "Promessa imediata de estorno sem análise",
+        "Ignorar a reclamação",
+        "Solicitar senha do cartão"
+      ],
+      0,
+      "Cobrança precisa ser validada antes de qualquer promessa."
+    ],
+    [
+      "Qual área normalmente participa de taxa/plano?",
+      [
+        "Comercial ou relacionamento",
+        "Apenas logística",
+        "Somente manutenção",
+        "Somente operadora do chip"
+      ],
+      0,
+      "Taxas e condições comerciais envolvem equipe comercial/relacionamento."
+    ],
+    [
+      "O que não deve ser prometido ao cliente?",
+      [
+        "Revisão do caso",
+        "Prazo ou taxa sem confirmação oficial",
+        "Registro de protocolo",
+        "Coleta de evidência"
+      ],
+      1,
+      "Promessa sem validação aumenta risco de reclamação e descumprimento."
+    ],
+    [
+      "No ticket de taxa divergente, evidência importante é:",
+      [
+        "Proposta/print/protocolo da negociação",
+        "Senha do cartão",
+        "Foto da fachada apenas",
+        "Modelo do celular do comprador"
+      ],
+      0,
+      "A evidência comprova a condição alegada."
+    ],
+    [
+      "Diferença entre taxa de débito e crédito existe porque:",
+      [
+        "Modalidades têm custos, prazos e riscos diferentes",
+        "A bobina é diferente",
+        "O botão é outro",
+        "Débito não é pagamento"
+      ],
+      0,
+      "Cada modalidade possui regras e custos próprios."
+    ],
+    [
+      "Ao comparar taxa prometida e aplicada, deve-se verificar:",
+      [
+        "Data de ativação da condição",
+        "Somente nome do atendente",
+        "Cor do comprovante",
+        "Se choveu no dia"
+      ],
+      0,
+      "A condição pode ter prazo de ativação ou vigência."
+    ],
+    [
+      "Quando o cliente ameaça cancelar por taxa, o caminho é:",
+      [
+        "Revisar plano, calcular impacto e escalar com evidência",
+        "Apagar o cadastro",
+        "Trocar senha do app",
+        "Dizer que nada pode ser feito sempre"
+      ],
+      0,
+      "Retenção depende de revisão objetiva e comunicação clara."
+    ],
+    [
+      "A melhor frase para taxa divergente é:",
+      [
+        "Vamos comparar a condição negociada com o plano ativo e registrar as evidências",
+        "Você está errado",
+        "Não posso olhar nada",
+        "Me passe a senha"
+      ],
+      0,
+      "A frase é segura, empática e orientada por evidência."
+    ]
+  ],
+  "Recebíveis, Repasses e Antecipação": [
+    [
+      "Recebível é:",
+      [
+        "Valor a receber por vendas realizadas",
+        "Bobina da máquina",
+        "Senha do cartão",
+        "Modelo do equipamento"
+      ],
+      0,
+      "Recebíveis são valores futuros ou pendentes de liquidação."
+    ],
+    [
+      "Agenda de recebíveis mostra:",
+      [
+        "Previsão/organização dos valores a receber",
+        "Velocidade do Wi-Fi",
+        "Cor do terminal",
+        "Nome do banco emissor apenas"
+      ],
+      0,
+      "A agenda ajuda a explicar datas, modalidades e repasses."
+    ],
+    [
+      "Uma venda aprovada no crédito pode não cair no mesmo dia porque:",
+      [
+        "Depende do prazo da modalidade e da antecipação",
+        "A venda não existe",
+        "Toda venda é golpe",
+        "Crédito não gera recebível"
+      ],
+      0,
+      "Crédito costuma ter ciclo de liquidação diferente do débito/Pix."
+    ],
+    [
+      "Antecipação de recebíveis significa:",
+      [
+        "Adiantar valores futuros com possível custo",
+        "Atrasar recebimento sempre",
+        "Cancelar cartão do cliente",
+        "Trocar equipamento"
+      ],
+      0,
+      "A antecipação antecipa parcelas/valores mediante regras e taxas."
+    ],
+    [
+      "Se o cliente diz 'minha venda não caiu', a primeira coleta deve incluir:",
+      [
+        "Data, valor, modalidade, comprovante e NSU/autorização",
+        "Senha do comprador",
+        "Número completo do cartão",
+        "Opinião do vizinho"
+      ],
+      0,
+      "Esses dados permitem localizar a transação e a agenda."
+    ],
+    [
+      "Feriados e fins de semana podem impactar:",
+      [
+        "Prazos de liquidação e repasse",
+        "Cor da maquininha",
+        "Tamanho da bobina",
+        "Senha do app"
+      ],
+      0,
+      "Prazos podem considerar dias úteis."
+    ],
+    [
+      "Valor líquido é:",
+      [
+        "Valor após descontos de taxas/custos",
+        "Valor antes da venda",
+        "Valor da bobina",
+        "Valor da senha"
+      ],
+      0,
+      "Líquido é o que resta ao lojista após descontos aplicáveis."
+    ],
+    [
+      "Valor bruto é:",
+      [
+        "Valor total da venda antes de descontos",
+        "Apenas a taxa",
+        "Valor cancelado",
+        "Valor de aluguel"
+      ],
+      0,
+      "Bruto é a venda cheia antes de taxas."
+    ],
+    [
+      "Quando o prazo venceu e o valor não caiu, o ticket deve ir para:",
+      [
+        "Financeiro/recebíveis com evidências",
+        "Apenas design",
+        "Somente troca de bobina",
+        "Marketing"
+      ],
+      0,
+      "Recebíveis/financeiro investigam repasse e agenda."
+    ],
+    [
+      "Bloqueio de saldo difere de atraso comum porque:",
+      [
+        "Pode envolver análise de risco ou retenção",
+        "É sempre falha de bobina",
+        "É sempre erro do cliente",
+        "Não precisa de ticket"
+      ],
+      0,
+      "Bloqueio envolve critérios e fluxo distinto de simples prazo."
+    ],
+    [
+      "Uma explicação segura sobre recebimento deve dizer:",
+      [
+        "Depende de modalidade, plano, agenda, antecipação e análise",
+        "Cai sempre na mesma hora",
+        "Nunca haverá taxa",
+        "Não precisa conferir extrato"
+      ],
+      0,
+      "Vários fatores influenciam o prazo e valor líquido."
+    ],
+    [
+      "Parcelamento sem antecipação normalmente gera:",
+      [
+        "Recebimentos em ciclos por parcela",
+        "Todo valor imediato sempre",
+        "Cancelamento automático",
+        "Falha técnica"
+      ],
+      0,
+      "Cada parcela pode seguir agenda própria."
+    ],
+    [
+      "Conciliação ajuda a identificar:",
+      [
+        "Diferença entre vendas, taxas e repasses",
+        "A cor da bobina",
+        "A senha do portador",
+        "O tipo de papel da impressora"
+      ],
+      0,
+      "Conciliação é essencial para explicar divergências financeiras."
+    ],
+    [
+      "Se há comprovante de Pix mas valor não aparece, deve-se:",
+      [
+        "Conferir status, conciliação, conta e comprovante",
+        "Pedir senha",
+        "Encerrar sem registro",
+        "Trocar só a bobina"
+      ],
+      0,
+      "Comprovante e status precisam ser validados no fluxo correto."
+    ],
+    [
+      "Para evitar conflito, o suporte deve:",
+      [
+        "Não prometer liberação ou data sem confirmação oficial",
+        "Prometer tudo imediatamente",
+        "Ignorar extratos",
+        "Excluir o histórico"
+      ],
+      0,
+      "Promessas indevidas agravam reclamações."
+    ]
+  ],
+  "Pix, Link de Pagamento e Aplicativo": [
+    [
+      "Pix na maquininha permite:",
+      [
+        "Receber pagamento por QR Code ou fluxo Pix integrado",
+        "Apenas imprimir fotos",
+        "Cancelar cartão",
+        "Trocar chip do comprador"
+      ],
+      0,
+      "O Pix pode ser usado na própria maquininha/app conforme produto."
+    ],
+    [
+      "Link de pagamento é útil para:",
+      [
+        "Venda à distância ou sem maquininha física no momento",
+        "Trocar bobina",
+        "Substituir cadastro oficial",
+        "Pedir senha do cartão"
+      ],
+      0,
+      "Link atende venda remota, delivery, orçamento e cobrança digital."
+    ],
+    [
+      "Se um QR Code Pix expira, a orientação é:",
+      [
+        "Gerar novo QR conforme app/maquininha e conferir status",
+        "Usar o mesmo para sempre",
+        "Pedir senha do cliente",
+        "Ignorar o pagamento"
+      ],
+      0,
+      "QR Code pode ter validade ou status próprio."
+    ],
+    [
+      "No atendimento de Pix não creditado, uma evidência é:",
+      [
+        "Comprovante com horário e valor",
+        "Senha do banco do cliente",
+        "Número completo do cartão",
+        "Foto aleatória"
+      ],
+      0,
+      "Comprovante ajuda a localizar conciliação e status."
+    ],
+    [
+      "Falha no app pode envolver:",
+      [
+        "Login, versão, internet, cache ou instabilidade",
+        "Apenas bobina",
+        "Apenas taxa",
+        "Somente bandeira do cartão"
+      ],
+      0,
+      "Apps dependem de acesso, conexão, versão e serviços."
+    ],
+    [
+      "O atendente deve pedir senha do app?",
+      [
+        "Não, deve orientar recuperação por canal oficial",
+        "Sim, sempre",
+        "Sim, se o cliente autorizar verbalmente",
+        "Somente no telefone"
+      ],
+      0,
+      "Senha nunca deve ser solicitada pelo atendente."
+    ],
+    [
+      "Uma venda por link pode passar por análise porque:",
+      [
+        "Há risco antifraude e regras do produto",
+        "Link não é pagamento",
+        "Sempre é presencial",
+        "Não tem valor"
+      ],
+      0,
+      "Vendas remotas podem ter controles e prazos próprios."
+    ],
+    [
+      "Quando o cliente não consegue gerar link, primeiro verificar:",
+      [
+        "Cadastro, app, produto habilitado, internet e versão",
+        "Cor da máquina",
+        "Som da maquininha",
+        "Nome do entregador"
+      ],
+      0,
+      "O erro pode estar em habilitação, app ou conexão."
+    ],
+    [
+      "Pix aprovado mas não conciliado deve ser tratado como:",
+      [
+        "Caso de status/conciliação financeira",
+        "Falha de bobina",
+        "Erro de gramática",
+        "Troca de máquina obrigatória"
+      ],
+      0,
+      "O fluxo deve verificar status, conta de destino e conciliação."
+    ],
+    [
+      "Qual frase é segura sobre Pix pendente?",
+      [
+        "Vou conferir status e conciliação antes de confirmar o repasse",
+        "Já caiu com certeza",
+        "Nunca haverá erro",
+        "Passe sua senha"
+      ],
+      0,
+      "A frase evita promessa indevida e mostra o próximo passo."
+    ],
+    [
+      "O aplicativo pode auxiliar o lojista a ver:",
+      [
+        "Vendas, extrato, agenda e dados operacionais",
+        "Senha do comprador",
+        "CVV dos cartões",
+        "Dados secretos de bandeira"
+      ],
+      0,
+      "App costuma centralizar operações e extratos do lojista."
+    ],
+    [
+      "Se o cliente mudou celular e perdeu acesso, orientar:",
+      [
+        "Recuperação segura pelo fluxo oficial",
+        "Compartilhar senha antiga",
+        "Usar conta de terceiro",
+        "Criar cadastro falso"
+      ],
+      0,
+      "Recuperação deve preservar segurança."
+    ],
+    [
+      "Link de pagamento cancelado antes da conclusão significa:",
+      [
+        "Venda pode não ter sido efetivada",
+        "Valor caiu sempre",
+        "Máquina quebrou",
+        "Taxa zerou"
+      ],
+      0,
+      "Sem conclusão/autorização, pode não haver venda válida."
+    ],
+    [
+      "No Pix, uma divergência de conta de destino pode causar:",
+      [
+        "Pagamento não identificado ou repasse incorreto",
+        "Aumento da bateria",
+        "Impressão em branco",
+        "Recusa do cartão"
+      ],
+      0,
+      "Dados de conta/chave precisam estar corretos."
+    ],
+    [
+      "Para evitar retrabalho no app, o ticket deve registrar:",
+      [
+        "Erro exibido, versão, dispositivo, horário e testes",
+        "Senha do usuário",
+        "Dados completos do cartão",
+        "Informação irrelevante"
+      ],
+      0,
+      "Essas evidências ajudam suporte técnico/produto."
+    ]
+  ],
+  "Falhas Técnicas e Conectividade": [
+    [
+      "Maquininha sem conexão pode estar relacionada a:",
+      [
+        "Wi-Fi, chip, cobertura, roteador ou configuração",
+        "Apenas taxa de crédito",
+        "Somente chargeback",
+        "Quantidade de parcelas"
+      ],
+      0,
+      "Conectividade depende de rede, chip, sinal e configuração."
+    ],
+    [
+      "Timeout em transação significa geralmente:",
+      [
+        "Tempo de comunicação excedido",
+        "Venda parcelada sempre",
+        "Máquina sem bobina obrigatoriamente",
+        "Taxa prometida"
+      ],
+      0,
+      "Timeout ocorre quando a resposta da rede/sistema não vem no tempo esperado."
+    ],
+    [
+      "Primeiro dado a coletar em falha técnica é:",
+      [
+        "Mensagem exata do erro",
+        "Senha do cliente",
+        "Número completo do cartão",
+        "Opinião sem evidência"
+      ],
+      0,
+      "Mensagem de erro direciona a causa e o fluxo."
+    ],
+    [
+      "Se o problema ocorre com todos os cartões, suspeita-se mais de:",
+      [
+        "Terminal/rede/configuração",
+        "Apenas limite de um cliente",
+        "Somente banco emissor específico",
+        "Erro de digitação do nome"
+      ],
+      0,
+      "Recorrência com todos os cartões aponta para ambiente/terminal."
+    ],
+    [
+      "Se ocorre com um cartão específico, pode ser:",
+      [
+        "Emissor, limite, senha, chip/cartão ou segurança",
+        "Sempre falha da maquininha",
+        "Sempre culpa do lojista",
+        "Falha da bobina"
+      ],
+      0,
+      "Um cartão específico pode ser problema do portador/emissor."
+    ],
+    [
+      "Qual teste é adequado para Wi-Fi?",
+      [
+        "Aproximar do roteador ou testar outra rede permitida",
+        "Abrir a máquina",
+        "Pedir senha do cartão",
+        "Cancelar recebíveis"
+      ],
+      0,
+      "Testes de rede ajudam a isolar cobertura/roteador."
+    ],
+    [
+      "Sinal fraco do chip pode depender de:",
+      [
+        "Operadora e região de cobertura",
+        "Taxa de aluguel",
+        "Bandeira do cartão sempre",
+        "Cor da máquina"
+      ],
+      0,
+      "Cobertura móvel varia por região/operadora."
+    ],
+    [
+      "Bateria baixa pode causar:",
+      [
+        "Desligamento, lentidão ou falha durante venda",
+        "Taxa divergente",
+        "Chargeback automático",
+        "Aumento de limite"
+      ],
+      0,
+      "Energia insuficiente afeta operação do terminal."
+    ],
+    [
+      "Atualização de sistema pode resolver:",
+      [
+        "Bugs, instabilidade e compatibilidade",
+        "Todas as divergências comerciais",
+        "Todos os bloqueios de saldo",
+        "Qualquer contestação"
+      ],
+      0,
+      "Atualização ajuda em software, mas não resolve todos os tipos de problema."
+    ],
+    [
+      "Quando escalar para produto/engenharia?",
+      [
+        "Falha recorrente por modelo, região, versão ou horário",
+        "Toda dúvida simples",
+        "Troca de bobina pontual",
+        "Erro sem evidência"
+      ],
+      0,
+      "Padrões recorrentes indicam problema sistêmico."
+    ],
+    [
+      "Uma falha intermitente deve registrar:",
+      [
+        "Horários, frequência, rede usada e mensagens",
+        "Apenas 'não funciona'",
+        "Senha",
+        "Dados de cartão"
+      ],
+      0,
+      "Intermitência exige histórico para investigação."
+    ],
+    [
+      "Se o cliente está sem vender, a prioridade deve subir porque:",
+      [
+        "Há impacto direto no faturamento",
+        "A maquininha fica mais bonita",
+        "O ticket fica menor",
+        "Não há impacto"
+      ],
+      0,
+      "Sem venda representa impacto operacional imediato."
+    ],
+    [
+      "Orientação segura antes de repetir uma venda com erro:",
+      [
+        "Verificar se a tentativa anterior foi aprovada, negada ou cancelada",
+        "Mandar repetir sem checar",
+        "Pedir cartão completo",
+        "Desligar sempre por horas"
+      ],
+      0,
+      "Evita duplicidade ou cobrança indevida."
+    ],
+    [
+      "Falha de impressão sem afetar venda deve ser:",
+      [
+        "Registrada, orientada e tratada conforme necessidade de comprovante",
+        "Ignorada sempre",
+        "Classificada como saldo bloqueado",
+        "Tratada como chargeback"
+      ],
+      0,
+      "Pode ser problema de bobina/impressora e ainda gerar necessidade de comprovante."
+    ],
+    [
+      "Um bom diagnóstico técnico termina com:",
+      [
+        "Status, evidências, testes e próximo responsável",
+        "Apenas desculpa genérica",
+        "Exposição de dados sensíveis",
+        "Promessa sem confirmação"
+      ],
+      0,
+      "A saída precisa orientar a ação seguinte."
+    ]
+  ],
+  "Risco, Contestação e Chargeback": [
+    [
+      "Chargeback é:",
+      [
+        "Contestação de uma transação pelo portador/emissor",
+        "Troca de bobina",
+        "Atualização de app",
+        "Taxa de aluguel"
+      ],
+      0,
+      "Chargeback ocorre quando uma venda é contestada e pode gerar débito/retenção."
+    ],
+    [
+      "Saldo bloqueado pode ocorrer por:",
+      [
+        "Análise de risco, contestação ou suspeita de inconsistência",
+        "Falta de papel sempre",
+        "Som baixo da máquina",
+        "Cor do cartão"
+      ],
+      0,
+      "Retenção pode estar ligada à segurança e análise transacional."
+    ],
+    [
+      "Em análise de risco, o atendente deve:",
+      [
+        "Coletar evidências e evitar prometer liberação",
+        "Garantir liberação imediata",
+        "Pedir senha bancária",
+        "Apagar histórico"
+      ],
+      0,
+      "A área responsável precisa avaliar evidências."
+    ],
+    [
+      "Comprovante de entrega/serviço ajuda porque:",
+      [
+        "Demonstra legitimidade da venda contestada",
+        "Troca bobina",
+        "Aumenta sinal",
+        "Remove senha"
+      ],
+      0,
+      "Documentos fortalecem defesa em disputas/contestações."
+    ],
+    [
+      "Qual evidência é útil em contestação?",
+      [
+        "Nota fiscal, contrato, comprovante de entrega e comunicação com comprador",
+        "Senha do cartão",
+        "CVV",
+        "Número completo do cartão"
+      ],
+      0,
+      "Evidências comerciais ajudam na análise, sem coletar dados proibidos."
+    ],
+    [
+      "Cliente com valor retido deve receber comunicação:",
+      [
+        "Clara, empática e sem prazo não confirmado",
+        "Agressiva",
+        "Com promessa de liberação imediata",
+        "Sem registro"
+      ],
+      0,
+      "Transparência e cautela reduzem conflito."
+    ],
+    [
+      "Alto volume atípico de vendas pode gerar:",
+      [
+        "Análise de segurança",
+        "Melhora automática de taxa",
+        "Bobina grátis sempre",
+        "Fim do contrato"
+      ],
+      0,
+      "Mudanças atípicas podem disparar monitoramento de risco."
+    ],
+    [
+      "Venda sem entrega comprovada é mais vulnerável a:",
+      [
+        "Contestação",
+        "Aumento de bateria",
+        "Melhor conexão",
+        "Troca de tema"
+      ],
+      0,
+      "Sem evidência, o estabelecimento tem mais dificuldade de comprovar a venda."
+    ],
+    [
+      "Qual área normalmente trata saldo retido por risco?",
+      [
+        "Risco/compliance",
+        "Design",
+        "Limpeza",
+        "Mídias sociais"
+      ],
+      0,
+      "Risco/compliance analisa segurança, documentos e critérios."
+    ],
+    [
+      "O suporte deve explicar que uma contestação:",
+      [
+        "Pode depender de regras de bandeira/emissor e documentação",
+        "É sempre erro da maquininha",
+        "Não precisa de evidência",
+        "É sempre fraude do lojista"
+      ],
+      0,
+      "Disputas seguem regras e dependem de dados."
+    ],
+    [
+      "Um ticket de risco deve conter:",
+      [
+        "Impacto, valor, data, evidências e status",
+        "Senha do cliente",
+        "Cartão completo",
+        "Opiniões sem registro"
+      ],
+      0,
+      "Dados objetivos são essenciais."
+    ],
+    [
+      "Quando o cliente abriu reclamação pública, prioridade:",
+      [
+        "Deve aumentar pela exposição e impacto reputacional",
+        "Deve diminuir",
+        "Não muda nunca",
+        "Deve ser ignorada"
+      ],
+      0,
+      "Reclamação pública exige resposta rápida e bem documentada."
+    ],
+    [
+      "Análise de risco não deve ser tratada como:",
+      [
+        "Simples falha de bobina",
+        "Fluxo sensível",
+        "Caso que exige evidência",
+        "Tema de comunicação cuidadosa"
+      ],
+      0,
+      "Risco é sensível e tem fluxo próprio."
+    ],
+    [
+      "A minimização de dados significa:",
+      [
+        "Coletar apenas o necessário para o caso",
+        "Coletar tudo possível",
+        "Pedir senhas",
+        "Divulgar dados em público"
+      ],
+      0,
+      "Coletar só o necessário reduz risco e atende boa prática de privacidade."
+    ],
+    [
+      "A melhor resposta para retenção é:",
+      [
+        "Vamos registrar impacto, coletar evidências e encaminhar à área responsável",
+        "Seu dinheiro sumiu",
+        "Não temos protocolo",
+        "Passe sua senha"
+      ],
+      0,
+      "Essa resposta é profissional, segura e orientada por processo."
+    ]
+  ],
+  "Atendimento, Ticket e Comunicação": [
+    [
+      "Um bom ticket deve conter:",
+      [
+        "Categoria, relato, evidências, prioridade, status e próximo passo",
+        "Apenas 'cliente reclamou'",
+        "Dados sensíveis completos",
+        "Opinião sem fatos"
+      ],
+      0,
+      "Ticket completo reduz retrabalho e melhora escalada."
+    ],
+    [
+      "Por que padronizar respostas ao cliente?",
+      [
+        "Para garantir clareza, segurança e consistência",
+        "Para parecer robótico sempre",
+        "Para esconder informações úteis",
+        "Para evitar registro"
+      ],
+      0,
+      "Padronização evita contradições e melhora qualidade."
+    ],
+    [
+      "Qual frase é mais adequada para cliente irritado?",
+      [
+        "Entendo sua insatisfação e vou registrar o caso com prioridade",
+        "Você está errado",
+        "Não posso fazer nada",
+        "Pare de reclamar"
+      ],
+      0,
+      "Empatia e ação concreta ajudam a conduzir o atendimento."
+    ],
+    [
+      "Quando não souber a resposta, o atendente deve:",
+      [
+        "Registrar, pesquisar no fluxo e escalar se necessário",
+        "Inventar uma solução",
+        "Prometer qualquer prazo",
+        "Encerrar sem protocolo"
+      ],
+      0,
+      "É melhor encaminhar corretamente do que improvisar."
+    ],
+    [
+      "Prioridade crítica deve ser usada quando:",
+      [
+        "Cliente sem vender, saldo bloqueado ou alto impacto",
+        "Qualquer dúvida simples",
+        "Troca de tema visual",
+        "Mensagem elogiosa"
+      ],
+      0,
+      "Crítico deve representar impacto real."
+    ],
+    [
+      "Status 'Aguardando cliente' significa:",
+      [
+        "Faltam informações/evidências do cliente",
+        "Caso resolvido automaticamente",
+        "Ticket excluído",
+        "Sem responsável"
+      ],
+      0,
+      "O atendimento depende de retorno do cliente."
+    ],
+    [
+      "Status 'Escalado' indica:",
+      [
+        "Encaminhado para área responsável",
+        "Cliente desistiu",
+        "Venda aprovada",
+        "Máquina desligada"
+      ],
+      0,
+      "Escalada transfere para área com competência específica."
+    ],
+    [
+      "A comunicação não deve conter:",
+      [
+        "Promessas sem confirmação",
+        "Próximo passo",
+        "Protocolo",
+        "Orientação segura"
+      ],
+      0,
+      "Promessas indevidas geram risco de descumprimento."
+    ],
+    [
+      "Qual é a função da classificação por categoria?",
+      [
+        "Agrupar problemas e gerar dados para gestão",
+        "Enfeitar o sistema",
+        "Substituir evidências",
+        "Apagar reclamações"
+      ],
+      0,
+      "Categorias permitem análise operacional e melhoria."
+    ],
+    [
+      "O resumo de atendimento deve ser:",
+      [
+        "Objetivo, factual e com ação tomada",
+        "Cheio de opinião pessoal",
+        "Sem data",
+        "Sem status"
+      ],
+      0,
+      "Resumo bom ajuda qualquer área a entender rapidamente."
+    ],
+    [
+      "O que é causa raiz?",
+      [
+        "Motivo principal que origina o problema recorrente",
+        "Primeira frase do cliente",
+        "Cor da tela",
+        "Nome do atendente"
+      ],
+      0,
+      "Causa raiz permite corrigir a origem, não só o sintoma."
+    ],
+    [
+      "No atendimento, LGPD/privacidade exigem cuidado com:",
+      [
+        "Dados pessoais e sensíveis",
+        "Cores do site",
+        "Tamanho da bobina",
+        "Letra do teclado"
+      ],
+      0,
+      "Informações pessoais devem ser tratadas com necessidade e segurança."
+    ],
+    [
+      "Um bom script de atendimento deve:",
+      [
+        "Orientar perguntas, evidências e próximos passos",
+        "Forçar resposta única sempre",
+        "Ignorar contexto",
+        "Pedir senha"
+      ],
+      0,
+      "Script é guia, não substituto do julgamento profissional."
+    ],
+    [
+      "Feedback para produto/engenharia deve conter:",
+      [
+        "Padrão recorrente e evidências técnicas",
+        "Apenas reclamação genérica",
+        "Senha do cliente",
+        "Dados sem autorização"
+      ],
+      0,
+      "Produto precisa de padrões, versões, modelo, horários e impacto."
+    ],
+    [
+      "O atendimento termina bem quando:",
+      [
+        "Há solução ou próximo passo claro e registrado",
+        "O cliente é deixado sem retorno",
+        "Não existe protocolo",
+        "O caso é esquecido"
+      ],
+      0,
+      "Clareza final reduz novo contato e insatisfação."
+    ]
+  ],
+  "Retenção, Cancelamento e Melhoria Contínua": [
+    [
+      "Cliente quer cancelar. Primeiro passo:",
+      [
+        "Entender motivo real e verificar se é corrigível",
+        "Cancelar sem ouvir",
+        "Pedir senha",
+        "Ignorar"
+      ],
+      0,
+      "Muitas saídas são motivadas por taxa, suporte, cobrança ou equipamento."
+    ],
+    [
+      "Churn significa:",
+      [
+        "Perda/cancelamento de clientes",
+        "Troca de bobina",
+        "Aprovação de venda",
+        "Melhora de conexão"
+      ],
+      0,
+      "Churn mede saída de clientes."
+    ],
+    [
+      "Motivo de cancelamento deve ser registrado porque:",
+      [
+        "Ajuda a reduzir recorrência e melhorar produto/serviço",
+        "Não tem utilidade",
+        "Serve apenas para culpar cliente",
+        "Impede relatórios"
+      ],
+      0,
+      "Causa de churn é dado estratégico."
+    ],
+    [
+      "Retenção segura não deve:",
+      [
+        "Prometer taxa ou benefício sem autorização",
+        "Ouvir o cliente",
+        "Registrar caso",
+        "Oferecer revisão"
+      ],
+      0,
+      "Oferta precisa respeitar regras comerciais."
+    ],
+    [
+      "Uma oferta de concorrente exige:",
+      [
+        "Comparar dor, volume, taxa, aluguel e valor percebido",
+        "Atacar o concorrente",
+        "Pedir senha do cliente",
+        "Apagar contrato"
+      ],
+      0,
+      "Retenção profissional entende a proposta e o perfil do cliente."
+    ],
+    [
+      "Se o problema é técnico recorrente, retenção deve envolver:",
+      [
+        "Correção técnica, troca ou acompanhamento",
+        "Apenas desconto",
+        "Ignorar falhas",
+        "Cancelar recebíveis"
+      ],
+      0,
+      "Desconto não resolve falha operacional."
+    ],
+    [
+      "Se o problema é taxa, retenção deve envolver:",
+      [
+        "Revisão comercial com evidências e impacto",
+        "Troca de bobina",
+        "Atualização do roteador",
+        "Mudança de senha"
+      ],
+      0,
+      "Taxa é tema comercial/relacionamento."
+    ],
+    [
+      "Cancelamento completo deve gerar:",
+      [
+        "Protocolo, data, devolução e encerramento de cobrança",
+        "Apenas conversa verbal",
+        "Senha",
+        "Número completo do cartão"
+      ],
+      0,
+      "Checklist evita cobranças futuras e reclamações."
+    ],
+    [
+      "Cobrança após cancelamento pode indicar:",
+      [
+        "Baixa incompleta, devolução pendente ou regra contratual",
+        "Sempre fraude",
+        "Falha de impressão",
+        "Aumento de bateria"
+      ],
+      0,
+      "É preciso investigar fluxo de cancelamento e cobrança."
+    ],
+    [
+      "Melhoria contínua usa dados de:",
+      [
+        "Tickets, categorias, recorrência, tempo e causa raiz",
+        "Apenas opinião solta",
+        "Cor da marca",
+        "Tamanho do cabo"
+      ],
+      0,
+      "Dados operacionais apontam gargalos reais."
+    ],
+    [
+      "NPS/experiência do cliente pode ser impactado por:",
+      [
+        "Tempo de resolução, clareza e confiança",
+        "Somente cor da máquina",
+        "Apenas música de espera",
+        "Nunca pelo suporte"
+      ],
+      0,
+      "Suporte e clareza afetam experiência."
+    ],
+    [
+      "Uma base de conhecimento deve ser atualizada quando:",
+      [
+        "Novas falhas, políticas ou soluções aparecem",
+        "Nunca",
+        "Apenas uma vez por ano",
+        "Somente quando cliente elogia"
+      ],
+      0,
+      "Base desatualizada gera orientação errada."
+    ],
+    [
+      "Dashboard gerencial deve mostrar:",
+      [
+        "Volume por categoria, status, prioridade e resolução",
+        "Senhas",
+        "Cartões completos",
+        "Dados sensíveis públicos"
+      ],
+      0,
+      "Indicadores ajudam gestão sem expor dados indevidos."
+    ],
+    [
+      "A seção PCD pode ser adicionada depois para:",
+      [
+        "Acessibilidade, produtividade e adaptação de interface",
+        "Excluir usuários",
+        "Reduzir usabilidade",
+        "Remover teclado"
+      ],
+      0,
+      "Acessibilidade deve ampliar uso e produtividade."
+    ],
+    [
+      "O objetivo final do PaySupport Flow é:",
+      [
+        "Transformar atendimento em fluxo, ticket e dado para melhoria",
+        "Ser apenas visual bonito",
+        "Substituir todos os sistemas oficiais",
+        "Coletar dados sensíveis"
+      ],
+      0,
+      "A plataforma organiza diagnóstico, registro e inteligência operacional."
+    ]
+  ]
+};
+
+const descricoes = {
+  "Fundamentos de Meios de Pagamento": "Base sobre adquirência, transação, bandeira, autorização, liquidação e conciliação.",
+  "Modelos, Uso e Operação da Maquininha": "Equipamento, serial, bobina, manutenção, troca e uso correto da máquina.",
+  "Cadastro, Conta e Ativação": "Ativação, pendências cadastrais, conta, app e segurança de dados.",
+  "Taxas, Planos e Aluguel": "Taxa prometida, taxa aplicada, plano, aluguel, isenção e impacto financeiro.",
+  "Recebíveis, Repasses e Antecipação": "Agenda, valor bruto/líquido, parcelamento, repasse e antecipação.",
+  "Pix, Link de Pagamento e Aplicativo": "QR Code, Pix, link remoto, app, conciliação e acesso seguro.",
+  "Falhas Técnicas e Conectividade": "Timeout, sinal, Wi-Fi, chip, bateria, recorrência e escalada técnica.",
+  "Risco, Contestação e Chargeback": "Saldo retido, análise de risco, contestação, evidências e comunicação segura.",
+  "Atendimento, Ticket e Comunicação": "Registro de atendimento, prioridade, status, comunicação e privacidade.",
+  "Retenção, Cancelamento e Melhoria Contínua": "Churn, cancelamento, causa raiz, retenção e dados para gestão."
+};
+
+let moduloAtual = "";
+let questoesAtuais = [];
+let indiceAtual = 0;
+let pontuacao = 0;
+let respostasUsuario = [];
+let timer = null;
+let tempoRestante = 45;
+let respondeu = false;
+
+const audioCorrect = document.getElementById("audio-correct");
+const audioWrong = document.getElementById("audio-wrong");
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+}
+
+function montarMenu() {
+    const grid = document.getElementById("grid-modulos");
+    grid.innerHTML = "";
+    Object.keys(bancoQuestoes).forEach((modulo, i) => {
+        const card = document.createElement("div");
+        card.className = "module-card";
+        card.innerHTML = `
+            <h3>${String(i+1).padStart(2,"0")} • ${modulo}</h3>
+            <p>${descricoes[modulo] || "Treinamento operacional."}</p>
+            <button class="btn primary" onclick="iniciarTreinamento('${modulo.replace(/'/g, "\\'")}')">Iniciar 15 questões</button>
+        `;
+        grid.appendChild(card);
+    });
+    renderRanking();
+}
+
+function iniciarTreinamento(modulo) {
+    moduloAtual = modulo;
+    questoesAtuais = [...bancoQuestoes[modulo]];
+    indiceAtual = 0;
+    pontuacao = 0;
+    respostasUsuario = [];
+    respondeu = false;
+    showScreen("screen-quiz");
+    carregarQuestao();
+}
+
+function carregarQuestao() {
+    respondeu = false;
+    clearInterval(timer);
+    const q = questoesAtuais[indiceAtual];
+    document.getElementById("materia-titulo").innerText = moduloAtual;
+    document.getElementById("contador-questao").innerText = `${indiceAtual + 1}/15`;
+    document.getElementById("score-mini").innerText = `Acertos: ${pontuacao}`;
+    document.getElementById("progress-fill").style.width = `${(indiceAtual / questoesAtuais.length) * 100}%`;
+    document.getElementById("question-text").innerText = q[0];
+
+    const box = document.getElementById("comentario-box");
+    box.style.display = "none";
+    box.innerHTML = "";
+    document.getElementById("next-btn").style.display = "none";
+
+    const options = document.getElementById("options-container");
+    options.innerHTML = "";
+    q[1].forEach((op, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "btn";
+        btn.innerText = `${String.fromCharCode(65 + idx)}) ${op}`;
+        btn.onclick = () => responder(idx, btn);
+        options.appendChild(btn);
+    });
+
+    if (document.getElementById("timer-toggle").checked) {
+        iniciarTimer();
+    } else {
+        document.getElementById("timer-container").style.display = "none";
+    }
+}
+
+function iniciarTimer() {
+    tempoRestante = 45;
+    const timerEl = document.getElementById("timer-container");
+    timerEl.style.display = "block";
+    timerEl.innerText = `⏱️ ${tempoRestante}s`;
+    timer = setInterval(() => {
+        tempoRestante--;
+        timerEl.innerText = `⏱️ ${tempoRestante}s`;
+        if (tempoRestante <= 10) timerEl.style.color = "var(--red)";
+        else timerEl.style.color = "var(--neon-green)";
+        if (tempoRestante <= 0) {
+            clearInterval(timer);
+            responder(-1, null);
+        }
+    }, 1000);
+}
+
+function responder(escolha, btnEscolhido) {
+    if (respondeu) return;
+    respondeu = true;
+    clearInterval(timer);
+
+    const q = questoesAtuais[indiceAtual];
+    const correta = q[2];
+    const acertou = escolha === correta;
+
+    if (acertou) {
+        pontuacao++;
+        try { audioCorrect.currentTime = 0; audioCorrect.play(); } catch(e) {}
+    } else {
+        try { audioWrong.currentTime = 0; audioWrong.play(); } catch(e) {}
+    }
+
+    respostasUsuario.push({
+        pergunta: q[0],
+        opcoes: q[1],
+        correta,
+        escolha,
+        comentario: q[3],
+        acertou
+    });
+
+    document.querySelectorAll("#options-container .btn").forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === correta) b.classList.add("correct");
+        if (idx === escolha && idx !== correta) b.classList.add("wrong");
+    });
+
+    const comentario = document.getElementById("comentario-box");
+    comentario.style.display = "block";
+    comentario.innerHTML = `
+        <strong>${acertou ? "✅ Correto!" : escolha === -1 ? "⏱️ Tempo esgotado!" : "❌ Incorreto!"}</strong><br>
+        <b>Gabarito:</b> ${String.fromCharCode(65 + correta)}) ${q[1][correta]}<br>
+        <b>Comentário:</b> ${q[3]}
+    `;
+
+    document.getElementById("score-mini").innerText = `Acertos: ${pontuacao}`;
+    document.getElementById("next-btn").style.display = "block";
+}
+
+function proximaQuestao() {
+    indiceAtual++;
+    if (indiceAtual >= questoesAtuais.length) {
+        finalizarTreinamento();
+    } else {
+        carregarQuestao();
+    }
+}
+
+function finalizarTreinamento() {
+    clearInterval(timer);
+    document.getElementById("progress-fill").style.width = "100%";
+    const perc = Math.round((pontuacao / questoesAtuais.length) * 100);
+    document.getElementById("score-display").innerText = `${pontuacao}/15`;
+    document.getElementById("percent-display").innerText = `${perc}% de aproveitamento`;
+
+    let feedback = "";
+    if (perc >= 90) feedback = "Excelente! Você domina bem o fluxo de suporte em maquininhas.";
+    else if (perc >= 70) feedback = "Bom desempenho. Revise os comentários para ganhar segurança operacional.";
+    else if (perc >= 50) feedback = "Atenção: você tem base, mas precisa reforçar diagnóstico, evidências e comunicação.";
+    else feedback = "Reforce este módulo. No suporte real, erro de triagem gera retrabalho e reclamação.";
+
+    document.getElementById("feedback-db").innerText = feedback;
+    salvarRanking(moduloAtual, pontuacao, perc);
+    showScreen("screen-result");
+}
+
+function verRevisao() {
+    const container = document.getElementById("review-content");
+    container.innerHTML = "";
+    respostasUsuario.forEach((r, i) => {
+        const div = document.createElement("div");
+        div.className = "review-card";
+        const escolhaTxt = r.escolha === -1 ? "Tempo esgotado" : `${String.fromCharCode(65 + r.escolha)}) ${r.opcoes[r.escolha]}`;
+        div.innerHTML = `
+            <h3>Questão ${i+1} — ${r.acertou ? '<span class="ok">Acertou</span>' : '<span class="bad">Errou</span>'}</h3>
+            <p><strong>Pergunta:</strong> ${r.pergunta}</p>
+            <p><strong>Sua resposta:</strong> ${escolhaTxt}</p>
+            <p><strong>Gabarito:</strong> ${String.fromCharCode(65 + r.correta)}) ${r.opcoes[r.correta]}</p>
+            <p><strong>Comentário:</strong> ${r.comentario}</p>
+        `;
+        container.appendChild(div);
+    });
+    showScreen("screen-review");
+}
+
+function reiniciarMesmoTreinamento() {
+    iniciarTreinamento(moduloAtual);
+}
+
+function voltarInicio() {
+    clearInterval(timer);
+    showScreen("screen-start");
+    renderRanking();
+}
+
+function salvarRanking(modulo, pontos, perc) {
+    const lista = JSON.parse(localStorage.getItem("ranking_maquininhas_paysupport") || "[]");
+    lista.unshift({ modulo, pontos, perc, data: new Date().toLocaleString("pt-BR") });
+    localStorage.setItem("ranking_maquininhas_paysupport", JSON.stringify(lista.slice(0, 10)));
+}
+
+function renderRanking() {
+    const lista = JSON.parse(localStorage.getItem("ranking_maquininhas_paysupport") || "[]");
+    const el = document.getElementById("ranking-list");
+    if (!lista.length) {
+        el.innerHTML = `<p class="mini">Nenhum resultado salvo ainda.</p>`;
+        return;
+    }
+    el.innerHTML = lista.map((r, i) => `
+        <div class="ranking-item">
+            <span>${i+1}º • ${r.modulo}</span>
+            <strong>${r.pontos}/15 • ${r.perc}%</strong>
+        </div>
+    `).join("");
+}
+
+function limparRanking() {
+    if(confirm("Limpar ranking local?")) {
+        localStorage.removeItem("ranking_maquininhas_paysupport");
+        renderRanking();
+    }
+}
+
+montarMenu();
+</script>
+</body>
+</html>

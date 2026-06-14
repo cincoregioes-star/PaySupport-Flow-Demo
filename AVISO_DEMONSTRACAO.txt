@@ -1,0 +1,12 @@
+AVISO DE DEMONSTRAÇÃO
+
+PaySupport Flow Demo — Plataforma Demonstrativa de Suporte, Diagnóstico e Treinamento de Colaboradores para Operações de Maquininhas e Meios de Pagamento.
+
+Idealização e desenvolvimento conceitual:
+Carlos André Tavares de Lima — Pós-graduado em Ciência de Dados e Inteligência Artificial; Desenvolvedor de Projetos Digitais, Plataformas Operacionais e Simulados Interativos.
+
+Este material é um protótipo conceitual, demonstrativo e independente. Não representa sistema oficial, produto comercial ativo, integração real, parceria, homologação ou vínculo com Stone, bancos, bandeiras, adquirentes, empresas de maquininhas ou instituições financeiras.
+
+Todos os dados, fluxos, tickets, exemplos, cálculos e questões são fictícios e servem apenas para apresentação da ideia.
+
+Não inserir dados reais de clientes, CPF, número de cartão, CVV, senha, dados bancários, documentos sigilosos ou informações pessoais.
